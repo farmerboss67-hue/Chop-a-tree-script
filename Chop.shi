@@ -1,0 +1,31 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+task.wait(10) -- hintaying mag-load ang base
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local lp = Players.LocalPlayer
+
+local function freeze(char)
+    local root = char:WaitForChild("HumanoidRootPart", 10)
+    if root then root.Anchored = true end -- para di mahulog
+end
+if lp.Character then task.spawn(freeze, lp.Character) end
+lp.CharacterAdded:Connect(freeze)
+
+local function nuke(v)
+    if v:IsA("Terrain") or v:IsA("Camera") then return end
+    if Players:GetPlayerFromCharacter(v) == lp then return end
+    pcall(v.Destroy, v)
+end
+for _, v in ipairs(workspace:GetChildren()) do nuke(v) end
+workspace.ChildAdded:Connect(function(v) task.defer(nuke, v) end)
+pcall(function() workspace.Terrain:Clear() end)
+
+pcall(function() RunService:Set3dRenderingEnabled(false) end)
+if setfpscap then setfpscap(10) end
+
+local vu = game:GetService("VirtualUser")
+lp.Idled:Connect(function()
+    vu:CaptureController()
+    vu:ClickButton2(Vector2.new())
+end)
